@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resource Management Leaderboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .resource-values {
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .resource-values h3 {
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+        .resource-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .input-section {
+            margin-bottom: 25px;
+        }
+
+        .input-section h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 15px;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 10px rgba(52, 152, 219, 0.3);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, #27ae60, #229954);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .leaderboard {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .leaderboard h3 {
+            background: linear-gradient(45deg, #8e44ad, #9b59b6);
+            color: white;
+            padding: 20px;
+            margin: 0;
+            font-size: 1.4em;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .username {
+            color: #3498db;
+            cursor: pointer;
+            font-weight: bold;
+            transition: color 0.3s ease;
+        }
+
+        .username:hover {
+            color: #2980b9;
+            text-decoration: underline;
+        }
+
+        .rank {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .rank-1 { color: #f39c12; }
+        .rank-2 { color: #95a5a6; }
+        .rank-3 { color: #cd7f32; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 70vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .close:hover {
+            color: #e74c3c;
+        }
+
+        .resource-breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .resource-card {
+            background: linear-gradient(45deg, #ecf0f1, #bdc3c7);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .resource-card h4 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+            text-transform: capitalize;
+        }
+
+        .resource-amount {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #27ae60;
+        }
+
+        .status-message {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info { background: #cce7ff; color: #004085; border: 1px solid #b8daff; }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏆 Resource Management Leaderboard</h1>
+        
+        <div class="resource-values">
+            <h3>📊 Resource Values</h3>
+            <div class="resource-grid">
+                <div class="resource-item">Wood: 1 pt</div>
+                <div class="resource-item">Coal: 2 pts</div>
+                <div class="resource-item">Scrap: 2 pts</div>
+                <div class="resource-item">Skin: 3 pts</div>
+                <div class="resource-item">Gunpowder: 4 pts</div>
+                <div class="resource-item">Iron: 20 pts</div>
+            </div>
+        </div>
+
+        <div class="input-section">
+            <h3>📝 Add Resources</h3>
+            <textarea id="resourceInput" placeholder="Paste your entries here...&#10;Examples:&#10;100 wood Alice&#10;50 coal Bob&#10;prize 25 Charlie"></textarea>
+            <div class="button-group">
+                <button class="btn-primary" onclick="processEntries()">Process Entries</button>
+                <button class="btn-success" onclick="copyLeaderboard()">Copy Leaderboard</button>
+                <button class="btn-warning" onclick="exportData()">Export Data</button>
+                <button class="btn-warning" onclick="importData()">Import Data</button>
+                <button class="btn-danger" onclick="clearData()">Clear All Data</button>
+            </div>
+            <div id="statusMessage"></div>
+        </div>
+
+        <div class="leaderboard">
+            <h3>🥇 Current Leaderboard</h3>
+            <table id="leaderboardTable">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Username</th>
+                        <th>Total Points</th>
+                        <th>Resources Added</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboardBody">
+                    <tr>
+                        <td colspan="4" style="text-align: center; color: #7f8c8d; font-style: italic;">No data yet. Add some entries to get started!</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal for user details -->
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle"></h2>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Resource values
+        const resourceValues = {
+            wood: 1,
+            coal: 2,
+            scrap: 2,
+            skin: 3,
+            gunpowder: 4,
+            iron: 20
+        };
+
+        // Data storage
+        let userData = {};
+
+        // Load data from memory on page load
+        window.onload = function() {
+            loadData();
+            updateLeaderboard();
+        };
+
+        function showStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.innerHTML = `<div class="${type}">${message}</div>`;
+            setTimeout(() => {
+                statusDiv.innerHTML = '';
+            }, 3000);
+        }
+
+        function processEntries() {
+            const input = document.getElementById('resourceInput').value.trim();
+            if (!input) {
+                showStatus('Please enter some data to process.', 'error');
+                return;
+            }
+
+            const lines = input.split('\n').filter(line => line.trim());
+            let processed = 0;
+            let errors = 0;
+
+            lines.forEach(line => {
+                line = line.trim();
+                if (!line) return;
+
+                try {
+                    if (line.toLowerCase().startsWith('prize')) {
+                        // Handle prize command: "prize 50 Bob"
+                        const parts = line.split(' ');
+                        if (parts.length >= 3) {
+                            const points = parseInt(parts[1]);
+                            const username = parts.slice(2).join(' ').toLowerCase();
+                            
+                            if (!isNaN(points) && username) {
+                                if (!userData[username]) {
+                                    userData[username] = { resources: {}, totalPoints: 0 };
+                                }
+                                userData[username].totalPoints += points;
+                                if (!userData[username].resources.prize) {
+                                    userData[username].resources.prize = 0;
+                                }
+                                userData[username].resources.prize += points;
+                                processed++;
+                            } else {
+                                errors++;
+                            }
+                        } else {
+                            errors++;
+                        }
+                    } else {
+                        // Handle regular resource: "100 wood Alice"
+                        const parts = line.split(' ');
+                        if (parts.length >= 3) {
+                            const amount = parseInt(parts[0]);
+                            const resource = parts[1].toLowerCase();
+                            const username = parts.slice(2).join(' ').toLowerCase();
+                            
+                            if (!isNaN(amount) && resource && username) {
+                                if (!userData[username]) {
+                                    userData[username] = { resources: {}, totalPoints: 0 };
+                                }
+                                
+                                // Add resource amount
+                                if (!userData[username].resources[resource]) {
+                                    userData[username].resources[resource] = 0;
+                                }
+                                userData[username].resources[resource] += amount;
+                                
+                                // Calculate points
+                                const pointValue = resourceValues[resource] || 1;
+                                const points = amount * pointValue;
+                                userData[username].totalPoints += points;
+                                
+                                processed++;
+                            } else {
+                                errors++;
+                            }
+                        } else {
+                            errors++;
+                        }
+                    }
+                } catch (e) {
+                    errors++;
+                }
+            });
+
+            if (processed > 0) {
+                saveData();
+                updateLeaderboard();
+                document.getElementById('resourceInput').value = '';
+                showStatus(`Successfully processed ${processed} entries${errors > 0 ? ` (${errors} errors)` : ''}`, 'success');
+            } else {
+                showStatus(`Failed to process entries. ${errors} errors found.`, 'error');
+            }
+        }
+
+        function updateLeaderboard() {
+            const tbody = document.getElementById('leaderboardBody');
+            
+            // Sort users by total points
+            const sortedUsers = Object.entries(userData)
+                .sort(([,a], [,b]) => b.totalPoints - a.totalPoints);
+
+            if (sortedUsers.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #7f8c8d; font-style: italic;">No data yet. Add some entries to get started!</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = sortedUsers.map(([username, data], index) => {
+                const rank = index + 1;
+                const rankClass = rank <= 3 ? `rank-${rank}` : '';
+                const resourceCount = Object.keys(data.resources).length;
+                
+                return `
+                    <tr>
+                        <td class="rank ${rankClass}">#${rank}</td>
+                        <td class="username" onclick="showUserDetails('${username}')">${username}</td>
+                        <td><strong>${data.totalPoints}</strong></td>
+                        <td>${resourceCount} type${resourceCount !== 1 ? 's' : ''}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function showUserDetails(username) {
+            const user = userData[username];
+            if (!user) return;
+
+            document.getElementById('modalTitle').innerHTML = `📊 ${username}'s Resource Breakdown`;
+            
+            let content = `<p><strong>Total Points:</strong> ${user.totalPoints}</p>`;
+            
+            if (Object.keys(user.resources).length > 0) {
+                content += '<div class="resource-breakdown">';
+                for (const [resource, amount] of Object.entries(user.resources)) {
+                    const pointValue = resource === 'prize' ? 1 : (resourceValues[resource] || 1);
+                    const totalPoints = amount * pointValue;
+                    content += `
+                        <div class="resource-card">
+                            <h4>${resource}</h4>
+                            <div class="resource-amount">${amount}</div>
+                            <div style="color: #7f8c8d; font-size: 0.9em;">
+                                ${resource === 'prize' ? totalPoints + ' bonus pts' : pointValue + ' pts each = ' + totalPoints + ' pts'}
+                            </div>
+                        </div>
+                    `;
+                }
+                content += '</div>';
+            }
+
+            document.getElementById('modalContent').innerHTML = content;
+            document.getElementById('userModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('userModal').style.display = 'none';
+        }
+
+        function copyLeaderboard() {
+            if (Object.keys(userData).length === 0) {
+                showStatus('No data to copy!', 'error');
+                return;
+            }
+
+            const sortedUsers = Object.entries(userData)
+                .sort(([,a], [,b]) => b.totalPoints - a.totalPoints);
+
+            let output = '🏆 **Resource Leaderboard** 🏆\n\n';
+            
+            sortedUsers.forEach(([username, data], index) => {
+                const rank = index + 1;
+                const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '🏅';
+                output += `${medal} **#${rank} ${username}** - ${data.totalPoints} points\n`;
+            });
+
+            output += '\n📊 **Resource Values:**\n';
+            output += 'Wood: 1pt | Coal: 2pts | Scrap: 2pts | Skin: 3pts | Gunpowder: 4pts | Iron: 20pts';
+
+            navigator.clipboard.writeText(output).then(() => {
+                showStatus('Leaderboard copied to clipboard! Ready to paste in Discord.', 'success');
+            }).catch(() => {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = output;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showStatus('Leaderboard copied to clipboard! Ready to paste in Discord.', 'success');
+            });
+        }
+
+        function exportData() {
+            if (Object.keys(userData).length === 0) {
+                showStatus('No data to export!', 'error');
+                return;
+            }
+
+            const dataStr = JSON.stringify(userData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'leaderboard_data.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showStatus('Data exported successfully!', 'success');
+        }
+
+        function importData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const importedData = JSON.parse(e.target.result);
+                        userData = importedData;
+                        saveData();
+                        updateLeaderboard();
+                        showStatus('Data imported 
